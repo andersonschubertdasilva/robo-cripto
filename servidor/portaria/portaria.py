@@ -196,8 +196,14 @@ class Portaria:
         ]
         with open(os.path.join(PASTA_ESTATICA, "traducao.js"), encoding="utf-8") as arquivo:
             motor = arquivo.read()
+        extra = ""
+        if self.chave == "opentrader":
+            # o painel do OpenTrader procura o servidor em http://localhost: aponta para este endereço
+            extra = ("try{var u=localStorage.getItem('APP_URL');"
+                     "if(!u||u.indexOf('localhost')>=0||u.indexOf('127.0.0.1')>=0){localStorage.setItem('APP_URL',location.origin);}"
+                     "}catch(e){}\n")
         return (
-            "window.RC_DICIONARIO=" + json.dumps(dicionario, ensure_ascii=False, separators=(",", ":")) + ";\n"
+            extra + "window.RC_DICIONARIO=" + json.dumps(dicionario, ensure_ascii=False, separators=(",", ":")) + ";\n"
             + "window.PORTARIA_MENU=" + json.dumps(menu, ensure_ascii=False) + ";\n" + motor
         ).encode("utf-8")
 

@@ -172,6 +172,14 @@ instalar_freqtrade() {
     .venv/bin/pip install -q --upgrade pip wheel
     .venv/bin/pip install -q -r requirements.txt -r requirements-freqai.txt
     .venv/bin/pip install -q -e .
+    # processador virtual antigo (sem SSE4.2/POPCNT): o NumPy pronto não roda; recompila sem essa exigência
+    if ! .venv/bin/python -c "import numpy" >/dev/null 2>&1; then
+        amarelo "O processador deste VPS não tem as instruções que o NumPy pronto exige. Recompilando o NumPy (uns 10 minutos)..."
+        versao_numpy=$(.venv/bin/pip show numpy | awk '/^Version/{print $2}')
+        .venv/bin/pip install -q --no-binary numpy --no-cache-dir --force-reinstall --no-deps "numpy==$versao_numpy" \
+            --config-settings=setup-args=-Dcpu-baseline=none
+        .venv/bin/python -c "import numpy, pandas, scipy, talib" || falha "Mesmo com o NumPy recompilado, outra biblioteca não roda neste processador. Peça ao provedor do VPS para mudar o tipo de CPU para 'host'."
+    fi
     .venv/bin/freqtrade install-ui || amarelo "Não consegui baixar o painel (FreqUI) agora. Rode depois: cd /opt/freqtrade && .venv/bin/freqtrade install-ui"
     [ -d user_data ] || .venv/bin/freqtrade create-userdir --userdir user_data
 
