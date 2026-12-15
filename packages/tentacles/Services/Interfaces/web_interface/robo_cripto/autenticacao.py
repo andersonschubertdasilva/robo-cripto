@@ -36,7 +36,7 @@ MAXIMO_ERROS = 5
 TEMPO_BLOQUEIO_SEGUNDOS = 15 * 60
 
 # caminhos que abrem sem login
-_CAMINHOS_LIVRES = ("/entrar", "/primeiro-acesso", "/robots.txt", "/favicon.ico")
+_CAMINHOS_LIVRES = ("/entrar", "/primeiro-acesso", "/robots.txt", "/favicon.ico", "/robo-cripto/traducao.js")
 _PREFIXOS_LIVRES = ("/static/",)
 
 _erros_por_ip = {}
