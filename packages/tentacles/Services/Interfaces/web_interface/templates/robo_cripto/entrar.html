@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ "Primeiro acesso" if modo == "primeiro_acesso" else "Entrar" }} · Robô Cripto</title>
+<style>
+  :root { --fundo:#0f1419; --cartao:#171e26; --borda:#26313d; --texto:#e6edf3; --suave:#8b98a5;
+          --destaque:#2f81f7; --destaque2:#1f6feb; --erro:#f85149; --erro-fundo:#3a1d1f; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background: radial-gradient(1200px 600px at 50% -10%, #1b2a3d 0%, var(--fundo) 60%);
+         color:var(--texto); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:24px; }
+  .cartao { width:100%; max-width:380px; background:var(--cartao); border:1px solid var(--borda);
+            border-radius:14px; padding:32px 28px; box-shadow:0 20px 50px rgba(0,0,0,.35); }
+  .marca { display:flex; align-items:center; gap:10px; margin-bottom:22px; }
+  .logo { width:38px; height:38px; border-radius:10px; display:grid; place-items:center;
+          background:linear-gradient(135deg,#2f81f7,#a371f7); font-weight:700; font-size:18px; }
+  .marca b { font-size:17px; letter-spacing:.2px; }
+  h1 { font-size:21px; margin:0 0 6px; }
+  p.sub { color:var(--suave); margin:0 0 22px; font-size:14px; }
+  label { display:block; font-size:13px; color:var(--suave); margin:14px 0 6px; }
+  input { width:100%; padding:11px 12px; border-radius:8px; border:1px solid var(--borda);
+          background:#0d1117; color:var(--texto); font-size:15px; outline:none; }
+  input:focus { border-color:var(--destaque); box-shadow:0 0 0 3px rgba(47,129,247,.25); }
+  button { width:100%; margin-top:22px; padding:12px; border:0; border-radius:8px; cursor:pointer;
+           background:var(--destaque2); color:#fff; font-size:15px; font-weight:600; }
+  button:hover { background:var(--destaque); }
+  .erro { background:var(--erro-fundo); border:1px solid var(--erro); color:#ffb4ae;
+          padding:10px 12px; border-radius:8px; font-size:14px; margin-bottom:6px; }
+  .dica { color:var(--suave); font-size:12px; margin-top:6px; }
+</style>
+</head>
+<body>
+<main class="cartao">
+  <div class="marca"><div class="logo">R</div><b>Robô Cripto</b></div>
+
+  {% if modo == "primeiro_acesso" %}
+    <h1>Primeiro acesso</h1>
+    <p class="sub">Crie o usuário e a senha do administrador. Sem eles, ninguém entra no painel.</p>
+  {% else %}
+    <h1>Entrar</h1>
+    <p class="sub">Use seu usuário e senha para acessar o painel.</p>
+  {% endif %}
+
+  {% if erro %}<div class="erro" role="alert">{{ erro }}</div>{% endif %}
+
+  <form method="post" autocomplete="on">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="next" value="{{ proxima }}">
+
+    <label for="usuario">Usuário</label>
+    <input id="usuario" name="usuario" value="{{ usuario }}" autocomplete="username" required autofocus
+           autocapitalize="none" spellcheck="false" maxlength="32">
+
+    <label for="senha">Senha</label>
+    <input id="senha" name="senha" type="password" required
+           autocomplete="{{ 'new-password' if modo == 'primeiro_acesso' else 'current-password' }}">
+
+    {% if modo == "primeiro_acesso" %}
+      <div class="dica">Pelo menos {{ tamanho_minimo }} caracteres.</div>
+      <label for="confirmacao">Repita a senha</label>
+      <input id="confirmacao" name="confirmacao" type="password" required autocomplete="new-password">
+      <button type="submit">Criar e entrar</button>
+    {% else %}
+      <button type="submit">Entrar</button>
+    {% endif %}
+  </form>
+</main>
+</body>
+</html>

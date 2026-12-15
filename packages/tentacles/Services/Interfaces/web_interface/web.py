@@ -218,6 +218,9 @@ class WebInterface(services_interfaces.AbstractWebInterface):
     def _handle_login(self, server_instance):
         self.web_login_manger = login.WebLoginManager(server_instance, self.password_hash)
         login.set_is_login_required(self.requires_password)
+        # robo-cripto: painel fechado com usuário e senha
+        import tentacles.Services.Interfaces.web_interface.robo_cripto.autenticacao as robo_cripto_autenticacao
+        robo_cripto_autenticacao.instalar(server_instance, self.web_login_manger)
 
     def set_requires_password(self, requires_password):
         self.requires_password = requires_password
