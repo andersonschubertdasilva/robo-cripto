@@ -5,7 +5,16 @@
 #   docker run -d --name robo-cripto --restart unless-stopped -p 5001:5001 -v robo-cripto-dados:/app/user robo-cripto
 #
 # Depois abra http://localhost:5001 (ou http://IP-DO-SERVIDOR:5001) e crie o usuário no primeiro acesso.
+FROM node:24-trixie-slim AS node
+
 FROM python:3.13-slim-trixie
+
+# Node.js 24: necessário para montar o painel "node" do OctoBot ao empacotar os módulos
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+    && node --version && npm --version
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
