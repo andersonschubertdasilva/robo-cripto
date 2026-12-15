@@ -106,3 +106,14 @@ docs
 
 # others
 .nojekyll
+
+# robo-cripto: não levar para a imagem
+.venv
+venv
+output
+user
+logs
+tentacles
+tentacles_default_export.zip
+**/node_modules
+**/__pycache__
