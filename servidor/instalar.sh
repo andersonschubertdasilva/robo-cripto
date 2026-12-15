@@ -314,7 +314,18 @@ cp "$CADDYFILE" "$CADDYFILE.antes-robos.$(date +%Y%m%d%H%M%S)"
 grep -q "import $ARQ_ROBOS" "$CADDYFILE" || printf '\nimport %s\n' "$ARQ_ROBOS" >> "$CADDYFILE"
 
 if caddy validate --config "$CADDYFILE" --adapter caddyfile >/dev/null 2>&1; then
-    systemctl reload caddy 2>/dev/null || caddy reload --config "$CADDYFILE" --adapter caddyfile
+    # o admin do Caddy (porta 2019) pode estar desligado: nesse caso recarregar não funciona e é preciso reiniciar
+    if ! caddy reload --config "$CADDYFILE" --adapter caddyfile >/dev/null 2>&1; then
+        echo "Reiniciando o Caddy (o radar fica fora por 1 ou 2 segundos)..."
+        systemctl restart caddy
+        sleep 3
+        if ! systemctl is-active -q caddy; then
+            vermelho "O Caddy não voltou. Restaurando a configuração anterior."
+            cp "$(ls -t "$CADDYFILE".antes-robos.* | head -1)" "$CADDYFILE"
+            systemctl restart caddy
+            falha "Caddy não configurado (configuração anterior restaurada, radar no ar)."
+        fi
+    fi
 else
     vermelho "A configuração nova do Caddy não passou na validação. Voltando a anterior (o radar não foi afetado)."
     cp "$(ls -t "$CADDYFILE".antes-robos.* | head -1)" "$CADDYFILE"
