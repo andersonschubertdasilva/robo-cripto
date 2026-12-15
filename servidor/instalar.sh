@@ -79,8 +79,15 @@ if [ "$TROCAR" = 1 ]; then
         amarelo "As senhas não conferem ou são curtas demais."
     done
 else
-    read -r -p "Usuário já cadastrado (para configurar os programas): " PAINEL_USUARIO
-    read -r -s -p "Senha desse usuário: " PAINEL_SENHA; echo
+    while true; do
+        read -r -p "Usuário já cadastrado (para configurar os programas): " PAINEL_USUARIO
+        read -r -s -p "Senha desse usuário: " PAINEL_SENHA; echo
+        if printf '%s\n' "$PAINEL_SENHA" | PORTARIA_PASTA=/opt/portaria /opt/portaria/venv/bin/python \
+            /opt/portaria/app/portaria.py usuario conferir "$PAINEL_USUARIO" --senha-stdin >/dev/null 2>&1; then
+            break
+        fi
+        amarelo "Usuário ou senha não conferem com o cadastro da portaria. Tente de novo."
+    done
 fi
 
 # ----------------------------------------------------------------------------- sistema
@@ -165,7 +172,7 @@ instalar_freqtrade() {
     .venv/bin/pip install -q --upgrade pip wheel
     .venv/bin/pip install -q -r requirements.txt -r requirements-freqai.txt
     .venv/bin/pip install -q -e .
-    .venv/bin/freqtrade install-ui
+    .venv/bin/freqtrade install-ui || amarelo "Não consegui baixar o painel (FreqUI) agora. Rode depois: cd /opt/freqtrade && .venv/bin/freqtrade install-ui"
     [ -d user_data ] || .venv/bin/freqtrade create-userdir --userdir user_data
 
     if [ ! -f user_data/config.json ]; then

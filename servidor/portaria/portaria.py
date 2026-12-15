@@ -381,7 +381,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="comando", required=True)
     sub.add_parser("rodar")
     usuario = sub.add_parser("usuario")
-    usuario.add_argument("acao", choices=["criar", "senha", "remover", "listar"])
+    usuario.add_argument("acao", choices=["criar", "senha", "remover", "listar", "conferir"])
     usuario.add_argument("nome", nargs="?")
     usuario.add_argument("--senha-stdin", action="store_true", help="lê a senha da entrada padrão (para scripts)")
     args = parser.parse_args()
@@ -401,6 +401,13 @@ def main() -> int:
             _gravar_usuarios(usuarios)
             print(f"Usuário '{args.nome}' removido.")
             return 0
+        if args.acao == "conferir":
+            senha = sys.stdin.readline().rstrip("\n") if args.senha_stdin else getpass.getpass("Senha: ")
+            if conferir_usuario(args.nome, senha):
+                print("Usuário e senha corretos.")
+                return 0
+            print("Usuário ou senha incorretos.", file=sys.stderr)
+            return 2
         if args.senha_stdin:
             senha = sys.stdin.readline().rstrip("\n")
         else:
